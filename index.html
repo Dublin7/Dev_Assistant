@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Dev Assistant Pro - Enhanced Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/11.1.1/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --bg-code: #0d1117;
+            --border-color: #30363d;
+            --text-primary: #c9d1d9;
+            --text-secondary: #8b949e;
+            --accent-color: #58a6ff;
+            --red-color: #f85149;
+            --green-color: #3fb950;
+            --yellow-color: #d29922;
+            --font-main: 'Space Grotesk', sans-serif;
+            --font-code: 'JetBrains Mono', monospace;
+            --padding-main: 1rem;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: var(--padding-main);
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        header {
+            background-color: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0.5rem var(--padding-main);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        header .title {
+            font-family: var(--font-code);
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--accent-color);
+        }
+
+        header .user-info {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        header .user-id-display {
+            background-color: var(--bg-tertiary);
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.5rem;
+            font-family: var(--font-code);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 150px;
+            cursor: pointer;
+        }
+
+        .chat-area {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            padding: 1.5rem 0;
+        }
+
+        .message {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid transparent;
+            word-break: break-word;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .message.user {
+            background-color: var(--bg-tertiary);
+            border-color: var(--border-color);
+            margin-left: auto;
+            flex-direction: row-reverse;
+            max-width: 80%;
+        }
+
+        .message.ai {
+            background-color: var(--bg-secondary);
+            border-color: var(--border-color);
+            max-width: 90%;
+            margin-right: auto;
+        }
+
+        .message .icon {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            color: var(--text-primary);
+        }
+
+        .message.user .icon {
+            background-color: var(--accent-color);
+            color: var(--bg-primary);
+        }
+
+        .message.ai .icon {
+            background-color: var(--red-color);
+            color: var(--bg-primary);
+        }
+
+        .message-content {
+            flex-grow: 1;
+        }
+
+        /* Input area styling */
+        .input-area {
+            background-color: var(--bg-secondary);
+            padding: var(--padding-main);
+            border-top: 1px solid var(--border-color);
+            position: sticky;
+            bottom: 0;
+            z-index: 10;
+        }
+
+        .prompt-form {
+            display: flex;
+            gap: 0.75rem;
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        #prompt-input {
+            flex-grow: 1;
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            font-family: var(--font-main);
+            font-size: 1rem;
+            resize: none;
+            height: 48px;
+            overflow-y: auto;
+            transition: all 0.2s ease;
+        }
+
+        #prompt-input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.2);
+            outline: none;
+        }
+
+        .btn {
+            background-color: var(--accent-color);
+            color: var(--bg-primary);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            font-family: var(--font-main);
+            font-weight: 600;
+            font-size: 1rem;
+            transition: background-color 0.2s, transform 0.1s, opacity 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+
+        .btn:hover:not(:disabled) {
+            background-color: #6cb6ff;
+        }
+
+        .btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .btn:disabled {
+            background-color: var(--bg-tertiary);
+            color: var(--text-secondary);
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .btn-danger {
+            background-color: var(--red-color);
+            color: white;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background-color: #e5534b;
+        }
+
+        .loading-spinner {
+            border: 4px solid rgba(255, 255, 255, 0.2);
+            border-top: 4px solid var(--bg-primary);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Markdown/Code Styling */
+        .message-content p, .message-content li {
+            margin-top: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .message-content h1, .message-content h2 {
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.3rem;
+        }
+        .message-content code:not(pre code) {
+            background-color: var(--bg-tertiary);
+            border-radius: 0.3rem;
+            padding: 0.2em 0.4em;
+            font-family: var(--font-code);
+            font-size: 0.875em;
+            color: var(--yellow-color);
+            white-space: nowrap;
+        }
+        .message-content pre {
+            position: relative;
+            background-color: var(--bg-code);
+            border-radius: 0.5rem;
+            margin: 1rem 0;
+            overflow-x: auto;
+            max-height: 500px;
+        }
+        .message-content pre code {
+            font-family: var(--font-code);
+            font-size: 0.85rem;
+            padding: 1rem;
+            display: block;
+            background: none !important; /* Override highlight.js background */
+        }
+        .message-content pre .copy-btn {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            background-color: var(--bg-tertiary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            padding: 0.3rem 0.6rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: background-color 0.2s, color 0.2s;
+            z-index: 5;
+        }
+        .message-content pre .copy-btn:hover {
+            background-color: var(--accent-color);
+            color: var(--bg-primary);
+        }
+        
+        .message-content a {
+            color: var(--accent-color);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .message-content a:hover {
+            text-decoration: underline;
+        }
+
+        /* Notification Styling */
+        #notifications {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            z-index: 1000;
+        }
+
+        .notification {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            padding: 1rem 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            min-width: 250px;
+            border-left: 5px solid var(--accent-color);
+            transition: all 0.3s ease-out;
+            opacity: 0;
+            transform: translateX(100%);
+        }
+
+        .notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .notification.error {
+            border-left-color: var(--red-color);
+        }
+
+        /* Modal/Confirm Dialog Styling */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: var(--bg-secondary);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+            max-width: 90%;
+            transition: transform 0.3s ease-out;
+            transform: scale(0.9);
+        }
+
+        .modal.show .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--accent-color);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0;
+                gap: 0;
+            }
+            header {
+                padding: 0.5rem 1rem;
+            }
+            .chat-area {
+                padding: 1rem;
+                gap: 1rem;
+            }
+            .message.user, .message.ai {
+                max-width: 100%;
+            }
+            .input-area {
+                padding: 1rem;
+            }
+            .prompt-form {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            .btn {
+                width: 100%;
+                padding: 0.6rem 1rem;
+            }
+            #prompt-input {
+                height: 40px;
+            }
+            header .user-id-display {
+                max-width: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="notifications"></div>
+
+    <header>
+        <div class="title">
+            <i class="fas fa-terminal"></i> Dev Assistant
+        </div>
+        <div class="user-info">
+            <i class="fas fa-user-circle"></i>
+            <span class="user-id-display" id="user-id-display" title="Click to copy User ID">Loading User...</span>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="chat-area" id="chat-area">
+            <!-- Initial AI message -->
+            <div class="message ai">
+                <div class="icon"><i class="fas fa-robot"></i></div>
+                <div class="message-content">
+                    <p>Hello! I am your AI Dev Assistant. I can help you with coding, architecture, documentation, and generating file contents. How can I assist you today?</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="input-area">
+        <form class="prompt-form" id="prompt-form">
+            <textarea id="prompt-input" rows="1" placeholder="Ask me to generate code, write a report, or analyze a problem..."></textarea>
+            <button class="btn" type="submit" id="send-btn">
+                <span id="send-text"><i class="fas fa-paper-plane"></i> Send</span>
+                <span id="loading-spinner" class="loading-spinner hidden"></span>
+            </button>
+        </form>
+    </div>
+
+    <script type="module">
+        // --- Firebase Imports ---
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, signInWithPopup, GoogleAuthProvider } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, collection, query, orderBy, limit, getDocs, onSnapshot, addDoc, setDoc, updateDoc, deleteDoc, serverTimestamp, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        
+        // setLogLevel('debug'); // Uncomment for Firestore debugging
+
+        // --- Global State Variables (Using let/const to replace var) ---
+        let app;
+        let db;
+        let auth;
+        let userId = 'anon-user'; // Default placeholder
+        let activePath = '';
+        let isInitialized = false;
+        let isGenerating = false;
+
+        // --- API Configuration ---
+        // Global variables for Firebase Config and App ID (Provided by the Canvas Environment)
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        
+        const MODEL_NAME = 'gemini-2.5-flash-preview-09-2025';
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${apiKey}`;
+
+        // --- DOM Elements ---
+        const chatArea = document.getElementById('chat-area');
+        const promptForm = document.getElementById('prompt-form');
+        const promptInput = document.getElementById('prompt-input');
+        const sendBtn = document.getElementById('send-btn');
+        const sendText = document.getElementById('send-text');
+        const loadingSpinner = document.getElementById('loading-spinner');
+        const userIdDisplay = document.getElementById('user-id-display');
+
+        // --- Utility Functions ---
+
+        /**
+         * Safely serializes data for Firestore, converting complex types like Date or nested arrays.
+         * @param {Object} data - The data object to serialize.
+         * @returns {Object} The serialized data object.
+         */
+        function serializeForFirestore(data) {
+            const serialized = {};
+            for (const key in data) {
+                if (data.hasOwnProperty(key)) {
+                    const value = data[key];
+                    if (Array.isArray(value) && value.some(item => Array.isArray(item))) {
+                        // Serialize array of arrays
+                        serialized[key] = JSON.stringify(value);
+                    } else if (typeof value === 'object' && value !== null && !(value instanceof Date) && !Array.isArray(value)) {
+                         // Recursively serialize nested objects if needed, but for chat history we usually want flat objects or arrays of objects
+                         serialized[key] = serializeForFirestore(value);
+                    } else {
+                        serialized[key] = value;
+                    }
+                }
+            }
+            return serialized;
+        }
+        
+        /**
+         * Safely deserializes data retrieved from Firestore.
+         * @param {Object} data - The data object to deserialize.
+         * @returns {Object} The deserialized data object.
+         */
+        function deserializeFromFirestore(data) {
+             const deserialized = { ...data };
+             // Look for stringified arrays, though for this app, we mainly expect text content
+             for (const key in deserialized) {
+                 if (typeof deserialized[key] === 'string') {
+                     try {
+                         const parsed = JSON.parse(deserialized[key]);
+                         if (Array.isArray(parsed) && parsed.some(item => Array.isArray(item))) {
+                             deserialized[key] = parsed;
+                         }
+                     } catch (e) {
+                         // Not a stringified complex array, just a regular string
+                     }
+                 }
+             }
+             return deserialized;
+        }
+
+        /**
+         * Displays a temporary notification.
+         * @param {string} message - The message to display.
+         * @param {boolean} isError - If true, displays an error notification.
+         */
+        function showNotification(message, isError = false) {
+            const container = document.getElementById('notifications');
+            const notification = document.createElement('div');
+            notification.className = `notification ${isError ? 'error' : ''}`;
+            notification.innerHTML = `<div>${escapeHtml(message)}</div>`;
+            container.appendChild(notification);
+
+            // Trigger the animation
+            requestAnimationFrame(() => notification.classList.add('show'));
+
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateX(100%)';
+                notification.style.transition = 'all 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        /**
+         * Shows a confirmation dialog modal.
+         * @param {string} message - The confirmation question.
+         * @param {function} onConfirm - Callback to execute on confirm.
+         */
+        function showConfirmDialog(message, onConfirm) {
+            const modal = document.createElement('div');
+            modal.className = 'modal show';
+            modal.innerHTML = `
+                <div class="modal-content" style="max-width: 400px;">
+                    <div class="modal-header">
+                        <div class="modal-title"><i class="fas fa-question-circle"></i> Confirm</div>
+                    </div>
+                    <p style="margin-bottom: 1.5rem;">${message}</p>
+                    <div style="display: flex; gap: 1rem;">
+                        <button class="btn" onclick="this.closest('.modal').remove()" style="flex: 1;">Cancel</button>
+                        <button class="btn btn-danger" id="confirmBtn" style="flex: 1;">Confirm</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            modal.querySelector('#confirmBtn').addEventListener('click', () => {
+                onConfirm();
+                modal.remove();
+            });
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.remove();
+            });
+        }
+        
+        /**
+         * Escapes HTML content to prevent XSS.
+         * @param {string} text - The text to escape.
+         * @returns {string} The escaped HTML string.
+         */
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        /**
+         * Renders a message element to the chat area.
+         * @param {Object} message - The message object { role: 'user'|'ai', content: 'string' }.
+         */
+        function renderMessage(message) {
+            const isUser = message.role === 'user';
+            const messageElement = document.createElement('div');
+            messageElement.className = `message ${isUser ? 'user' : 'ai'}`;
+
+            const icon = isUser 
+                ? `<div class="icon"><i class="fas fa-user"></i></div>` 
+                : `<div class="icon"><i class="fas fa-robot"></i></div>`;
+            
+            let contentHtml;
+            let rawContent = message.content;
+
+            if (isUser) {
+                // User messages are plain text
+                contentHtml = `<p>${escapeHtml(rawContent)}</p>`;
+            } else {
+                // AI messages are markdown, convert to HTML
+                contentHtml = marked.parse(rawContent);
+            }
+            
+            messageElement.innerHTML = `
+                ${isUser ? '' : icon}
+                <div class="message-content" id="content-${message.id}">
+                    ${contentHtml}
+                </div>
+                ${isUser ? icon : ''}
+            `;
+            
+            chatArea.appendChild(messageElement);
+
+            if (!isUser) {
+                // Apply syntax highlighting to code blocks in AI messages
+                const codeBlocks = messageElement.querySelectorAll('pre code');
+                codeBlocks.forEach((block, index) => {
+                    const codeText = block.textContent;
+                    
+                    // Highlight the block
+                    hljs.highlightElement(block);
+                    
+                    // Add copy button
+                    const pre = block.closest('pre');
+                    const copyBtn = document.createElement('button');
+                    copyBtn.className = 'copy-btn';
+                    copyBtn.innerHTML = '<i class="far fa-copy"></i> Copy';
+                    copyBtn.onclick = () => copyCodeToClipboard(codeText, copyBtn);
+                    pre.appendChild(copyBtn);
+                });
+            }
+
+            // Scroll to the latest message
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        /**
+         * Copies code block content to the clipboard.
+         * @param {string} text - The text content to copy.
+         * @param {HTMLElement} btn - The button element that was clicked.
+         */
+        function copyCodeToClipboard(text, btn) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+            btn.style.backgroundColor = varColor('--green-color');
+            btn.style.color = varColor('--bg-primary');
+
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.style.backgroundColor = varColor('--bg-tertiary');
+                btn.style.color = varColor('--text-secondary');
+            }, 2000);
+        }
+
+        /**
+         * Helper to get CSS variable color.
+         * @param {string} varName - The CSS variable name.
+         * @returns {string} The CSS variable value.
+         */
+        function varColor(varName) {
+            return getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+        }
+
+        // --- Firebase/Firestore Logic ---
+        
+        /**
+         * Gets the collection reference for the chat history.
+         * @returns {import('firebase/firestore').CollectionReference}
+         */
+        function getChatCollectionRef() {
+            if (!db || !userId) throw new Error("Firestore or User ID not initialized.");
+            // Private data storage path: /artifacts/{appId}/users/{userId}/chat_history
+            return collection(db, 'artifacts', appId, 'users', userId, 'chat_history');
+        }
+
+        /**
+         * Saves a message to Firestore.
+         * @param {Object} message - The message object.
+         * @returns {Promise<string>} The ID of the saved document.
+         */
+        async function saveMessage(message) {
+            try {
+                const docRef = await addDoc(getChatCollectionRef(), {
+                    ...serializeForFirestore(message),
+                    timestamp: serverTimestamp()
+                });
+                return docRef.id;
+            } catch (error) {
+                console.error("Error writing message to Firestore: ", error);
+                showNotification("Could not save message history.", true);
+                return null;
+            }
+        }
+
+        /**
+         * Loads and listens for real-time chat history updates.
+         */
+        function setupChatListener() {
+            if (!db || !userId) return;
+
+            const q = query(getChatCollectionRef(), orderBy('timestamp', 'asc'), limit(50));
+            
+            // Clear any previous chat content except the initial welcome message
+            const initialMessage = chatArea.querySelector('.message.ai:first-child');
+            chatArea.innerHTML = '';
+            if (initialMessage) {
+                chatArea.appendChild(initialMessage);
+            }
+
+            onSnapshot(q, (snapshot) => {
+                let initialLoad = chatArea.children.length <= 1;
+                snapshot.docChanges().forEach((change) => {
+                    const messageData = deserializeFromFirestore(change.doc.data());
+                    
+                    // Assign the doc ID as the message ID for reference
+                    messageData.id = change.doc.id;
+
+                    // Skip the initial welcome message if it's not from Firestore
+                    if (messageData.role === 'ai' && messageData.content.includes("Hello! I am your AI Dev Assistant")) {
+                        return;
+                    }
+
+                    const existingMessage = document.getElementById(`content-${messageData.id}`);
+
+                    if (change.type === "added" && !existingMessage) {
+                        // This handles both initial load and new messages
+                        renderMessage(messageData);
+                        if (!initialLoad) {
+                           showNotification(`New message from ${messageData.role} loaded.`);
+                        }
+                    } else if (change.type === "modified" && existingMessage) {
+                        // This shouldn't happen often for chat history but is good practice
+                        existingMessage.innerHTML = marked.parse(messageData.content);
+                    } else if (change.type === "removed" && existingMessage) {
+                        existingMessage.closest('.message').remove();
+                    }
+                });
+                
+                // Ensure scroll is at the bottom after initial load
+                if (initialLoad) {
+                    chatArea.scrollTop = chatArea.scrollHeight;
+                }
+            }, (error) => {
+                console.error("Error listening to chat history: ", error);
+                showNotification("Failed to load real-time chat history.", true);
+            });
+        }
+        
+        /**
+         * Clears the entire chat history for the current user.
+         */
+        async function clearChatHistory() {
+            showConfirmDialog("Are you sure you want to permanently clear your chat history? This action cannot be undone.", async () => {
+                try {
+                    const q = query(getChatCollectionRef(), limit(100)); // Limit deletion batch size
+                    const snapshot = await getDocs(q);
+                    
+                    const deletePromises = snapshot.docs.map(doc => deleteDoc(doc.ref));
+                    await Promise.all(deletePromises);
+
+                    showNotification("Chat history cleared successfully.");
+                    // The onSnapshot listener handles UI update automatically
+                } catch (error) {
+                    console.error("Error clearing chat history: ", error);
+                    showNotification("Failed to clear chat history.", true);
+                }
+            });
+        }
+
+        // --- Core Application Logic ---
+
+        /**
+         * Initializes Firebase and authenticates the user.
+         */
+        async function initializeFirebase() {
+            if (!firebaseConfig) {
+                console.error("Firebase config not found.");
+                userIdDisplay.textContent = 'Config Error';
+                showNotification("Firebase configuration is missing.", true);
+                return;
+            }
+
+            try {
+                // 1. Initialize Firebase App and Services
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                
+                // 2. Handle Authentication
+                let isAuthenticated = false;
+                
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                    isAuthenticated = true;
+                } else {
+                    // Fallback to anonymous sign-in if no custom token
+                    const userCredential = await signInAnonymously(auth);
+                    isAuthenticated = true;
+                }
+                
+                // 3. Set up Auth State Listener
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        userIdDisplay.textContent = userId;
+                        userIdDisplay.onclick = () => {
+                            navigator.clipboard.writeText(userId).then(() => {
+                                showNotification("User ID copied to clipboard!");
+                            }).catch(err => {
+                                console.error('Could not copy text: ', err);
+                                showNotification("Failed to copy User ID.", true);
+                            });
+                        };
+                        
+                        if (!isInitialized) {
+                            // Only run initial setup once after authentication is confirmed
+                            setupChatListener();
+                            isInitialized = true;
+                        }
+                    } else {
+                        userId = 'anon-user';
+                        userIdDisplay.textContent = 'Signed Out';
+                        isInitialized = false;
+                    }
+                });
+                
+            } catch (error) {
+                console.error("Firebase initialization failed:", error);
+                showNotification(`Authentication Failed: ${error.message}`, true);
+                userIdDisplay.textContent = 'Auth Error';
+            }
+        }
+        
+        /**
+         * Fetches chat history from Firestore (used for Gemini API context).
+         * @returns {Array<Object>} The chat history array, formatted for the Gemini API.
+         */
+        async function fetchChatHistory() {
+            if (!db || !userId) return [];
+
+            try {
+                // Get the last 10 messages (5 user, 5 AI) as context
+                const q = query(getChatCollectionRef(), orderBy('timestamp', 'desc'), limit(10));
+                const snapshot = await getDocs(q);
+                
+                // Convert to the format expected by the Gemini API
+                const history = snapshot.docs.map(doc => {
+                    const data = deserializeFromFirestore(doc.data());
+                    // API expects 'user' or 'model' roles
+                    const role = data.role === 'user' ? 'user' : 'model';
+                    return {
+                        role: role,
+                        parts: [{ text: data.content }]
+                    };
+                }).reverse(); // Reverse to get chronological order
+                
+                return history;
+            } catch (error) {
+                console.error("Error fetching chat history for context: ", error);
+                return [];
+            }
+        }
+
+        /**
+         * Calls the Gemini API to generate content.
+         * @param {string} userPrompt - The user's input prompt.
+         * @param {Array<Object>} history - The conversation history.
+         * @returns {Promise<string>} The AI's generated response text.
+         */
+        async function generateContent(userPrompt, history) {
+            const systemInstruction = {
+                parts: [{ 
+                    text: "You are an expert AI Dev Assistant. Your primary function is to generate high-quality code, technical analysis, and documentation based on the user's request. When generating code, use the file generation workflow (markdown block with language, title, and filepath) to ensure the code is actionable and editable. Always provide comprehensive, well-commented, and runnable single-file examples (HTML, React, Angular, Python, etc.). Use the provided chat history as context. Be concise and professional." 
+                }]
+            };
+
+            const contents = [
+                ...history,
+                { role: "user", parts: [{ text: userPrompt }] }
+            ];
+
+            const payload = {
+                contents: contents,
+                systemInstruction: systemInstruction,
+                tools: [{ "google_search": {} }], // Enable grounding for up-to-date information
+            };
+
+            let response;
+            const maxRetries = 3;
+            let retryCount = 0;
+            const initialDelay = 1000;
+
+            while (retryCount < maxRetries) {
+                try {
+                    response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.status === 429) {
+                        // Too Many Requests - Implement exponential backoff
+                        const delay = initialDelay * Math.pow(2, retryCount);
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        retryCount++;
+                        continue; // Retry the loop
+                    }
+
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(`API Error: ${response.status} - ${errorData.error?.message || 'Unknown Error'}`);
+                    }
+
+                    const result = await response.json();
+                    const candidate = result.candidates?.[0];
+
+                    if (candidate && candidate.content?.parts?.[0]?.text) {
+                        return candidate.content.parts[0].text;
+                    } else {
+                        throw new Error("API returned an empty or malformed response.");
+                    }
+
+                } catch (error) {
+                    console.error("Gemini API call failed:", error);
+                    if (retryCount === maxRetries - 1 || !error.message.includes('429')) {
+                        throw new Error(`Failed to generate content after ${retryCount + 1} attempts. Please try again later.`);
+                    }
+                    retryCount++;
+                }
+            }
+            throw new Error("Maximum retries reached for Gemini API call.");
+        }
+
+        /**
+         * Handles the form submission (user sending a message).
+         * @param {Event} e - The form submit event.
+         */
+        async function handlePromptSubmit(e) {
+            e.preventDefault();
+
+            const userPrompt = promptInput.value.trim();
+            promptInput.value = '';
+            
+            // Auto-resize textarea back to minimum height
+            promptInput.style.height = '48px'; 
+
+            if (!userPrompt || isGenerating || !isInitialized) {
+                return;
+            }
+
+            if (userPrompt.toLowerCase() === 'clear history') {
+                clearChatHistory();
+                return;
+            }
+
+            // 1. Display and Save User Message
+            const userMessage = { role: 'user', content: userPrompt };
+            await saveMessage(userMessage);
+
+            // 2. Set UI to Generating State
+            isGenerating = true;
+            sendText.classList.add('hidden');
+            loadingSpinner.classList.remove('hidden');
+            sendBtn.disabled = true;
+
+            try {
+                // 3. Fetch History and Generate AI Response
+                const history = await fetchChatHistory();
+                
+                // Add the new user message to the history before sending
+                const apiHistory = [
+                    ...history,
+                    { role: 'user', parts: [{ text: userPrompt }] }
+                ];
+                
+                const aiResponseText = await generateContent(userPrompt, apiHistory);
+
+                // 4. Display and Save AI Message
+                const aiMessage = { role: 'ai', content: aiResponseText };
+                await saveMessage(aiMessage);
+                
+            } catch (error) {
+                console.error("Generation process failed:", error);
+                const errorMessage = { 
+                    role: 'ai', 
+                    content: `**Error:** The request could not be completed. Details: ${error.message}`
+                };
+                // Use a temporary message display since we failed to save it to history.
+                const tempId = `error-${Date.now()}`;
+                renderMessage({ ...errorMessage, id: tempId });
+                showNotification("Failed to get response from AI.", true);
+            } finally {
+                // 5. Reset UI State
+                isGenerating = false;
+                sendText.classList.remove('hidden');
+                loadingSpinner.classList.add('hidden');
+                sendBtn.disabled = false;
+            }
+        }
+        
+        /**
+         * Automatically adjusts the height of the textarea based on content.
+         */
+        function autoResizeTextarea() {
+            promptInput.style.height = 'auto'; // Temporarily set to auto to calculate scrollHeight
+            promptInput.style.height = Math.min(promptInput.scrollHeight, 200) + 'px'; // Limit max height to 200px
+        }
+
+        // --- Event Listeners and Initialization ---
+
+        promptForm.addEventListener('submit', handlePromptSubmit);
+        promptInput.addEventListener('input', autoResizeTextarea);
+        
+        // Initial setup on page load
+        window.onload = initializeFirebase;
+    </script>
+</body>
+</html>
+
